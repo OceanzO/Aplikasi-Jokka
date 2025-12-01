@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme.dart';
+// Pastikan nama file ini benar sesuai struktur folder kamu
+import '../kuliner/kuliner_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -11,7 +13,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  // Menu Kotak Mengambang (Sesuai Gambar Zoom)
+  // Menu Kotak Mengambang
   final List<Map<String, String>> floatingMenus = [
     {'icon': 'top', 'label': 'Top Wisata'},
     {'icon': 'event', 'label': 'Event'},
@@ -22,7 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: JokkaColors.background,
-      
+
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -47,8 +49,9 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header Section (Search & Floating Menu)
             _buildHeader(),
-            
+
             // Jarak aman agar kotak menu tidak menabrak teks di bawahnya
             const SizedBox(height: 80),
 
@@ -64,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       _buildChip("Wisata Populer", true),
                       _buildChip("Event", false),
-                      _buildChip("Artikel", false), // Kembali ke Artikel sesuai Figma
+                      _buildChip("Artikel", false),
                     ],
                   ),
                   const SizedBox(height: 15),
@@ -101,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             const SizedBox(height: 20),
-            
+
             // BAGIAN 3: Event Bulan Ini (Horizontal)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -132,11 +135,13 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         // Background Image
         Container(
-          height: 340, // Tinggi diperbaiki agar search bar aman
+          height: 340,
           width: double.infinity,
           decoration: const BoxDecoration(
             image: DecorationImage(
-              image: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Fort_Rotterdam_2012.jpg/1200px-Fort_Rotterdam_2012.jpg'),
+              image: NetworkImage(
+                'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Fort_Rotterdam_2012.jpg/1200px-Fort_Rotterdam_2012.jpg',
+              ),
               fit: BoxFit.cover,
             ),
           ),
@@ -157,17 +162,13 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row (
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Image.asset(
-                    'assets/images/jokka.png',
-                    height: 30,
-                    fit: BoxFit.contain,
-                  ),
-
-                  const Icon(Icons.person_outline, color: Colors.white, size: 28),
-                ],
+              const Align(
+                alignment: Alignment.topRight,
+                child: Icon(
+                  Icons.person_outline,
+                  color: Colors.white,
+                  size: 28,
+                ),
               ),
               const SizedBox(height: 10),
               const Text(
@@ -185,15 +186,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 5))
-                  ]
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
                 ),
                 child: const TextField(
                   decoration: InputDecoration(
                     hintText: "Cari pantai, coto, atau event...",
                     prefixIcon: Icon(Icons.search, color: Colors.grey),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 15,
+                    ),
                   ),
                 ),
               ),
@@ -201,7 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
 
-        // 3 Kotak Menu Mengambang
+        // 3 Kotak Menu Mengambang (SUDAH DIPERBAIKI NAVIGASINYA DI SINI)
         Positioned(
           bottom: -40,
           left: 20,
@@ -209,36 +217,74 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: floatingMenus.map((menu) {
-              return Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(15),
-                  boxShadow: [
-                     BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 5, offset: const Offset(0, 2))
-                  ]
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      menu['label'] == 'Top Wisata' ? Icons.landscape :
-                      menu['label'] == 'Event' ? Icons.event : Icons.restaurant,
-                      color: JokkaColors.primary,
-                      size: 30,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(menu['label']!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                  ],
+              // 1. Tambahkan GestureDetector
+              return GestureDetector(
+                onTap: () {
+                  // 2. Logika Pindah Halaman
+                  if (menu['label'] == 'Kuliner') {
+                    Navigator.push(
+                      context,
+                      // CATATAN: Pastikan nama class di file kuliner_screen.dart kamu adalah 'KulinerScreen'
+                      // Jika namanya 'KulinerPage', ganti 'KulinerScreen()' di bawah menjadi 'KulinerPage()'
+                      MaterialPageRoute(
+                        builder: (context) => const KulinerPage(),
+                      ),
+                    );
+                  } else {
+                    // Pesan jika menu lain diklik
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Menu ${menu['label']} segera hadir!"),
+                      ),
+                    );
+                  }
+                },
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        menu['label'] == 'Top Wisata'
+                            ? Icons.landscape
+                            : menu['label'] == 'Event'
+                            ? Icons.event
+                            : Icons.restaurant,
+                        color: JokkaColors.primary,
+                        size: 30,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        menu['label']!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }).toList(),
           ),
-        )
+        ),
       ],
     );
   }
+
+  // --- Helper Widgets ---
 
   Widget _buildChip(String label, bool isActive) {
     return Container(
@@ -286,7 +332,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Pantai Losari", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                const Text(
+                  "Pantai Losari",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
                 const SizedBox(height: 5),
                 Text(
                   "Ikon kota Makassar yang wajib dikunjungi saat senja.",
@@ -296,7 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
@@ -310,8 +359,12 @@ class _HomeScreenState extends State<HomeScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
-           BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 5, offset: const Offset(0, 2))
-        ]
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,7 +372,9 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(15),
+                ),
                 image: const DecorationImage(
                   image: NetworkImage('https://picsum.photos/201'),
                   fit: BoxFit.cover,
@@ -334,7 +389,10 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(
                   isEvent ? "F8 Makassar" : "Malino Highland",
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
