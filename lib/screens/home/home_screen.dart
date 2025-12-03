@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../theme.dart';
-// Pastikan nama file ini benar sesuai struktur folder kamu
 import '../kuliner/kuliner_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -162,13 +161,17 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Align(
-                alignment: Alignment.topRight,
-                child: Icon(
-                  Icons.person_outline,
-                  color: Colors.white,
-                  size: 28,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Image.asset(
+                    'assets/images/jokka.png',
+                    height: 30,
+                    fit: BoxFit.contain,
+                  ),
+
+                  const Icon(Icons.person_outline, color: Colors.white, size: 28),
+                ],
               ),
               const SizedBox(height: 10),
               const Text(
