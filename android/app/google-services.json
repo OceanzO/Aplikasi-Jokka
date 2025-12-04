@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "283610769186",
+    "project_id": "jokka-mobile",
+    "storage_bucket": "jokka-mobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:283610769186:android:c3728ddb73f0632626e77b",
+        "android_client_info": {
+          "package_name": "com.example.jokka"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAU6A8LNLfL5mgmNnO08isX_y4aAd-4xX8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

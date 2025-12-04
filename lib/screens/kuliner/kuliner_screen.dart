@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../theme.dart';
 
@@ -48,19 +49,35 @@ class KulinerScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: GridView.builder(
-                padding: const EdgeInsets.only(bottom: 30),
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: 4,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.75,
-                ),
-                itemBuilder: (context, index) {
-                  return const _RestoCard();
+              child: StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance.collection('kuliner').snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return const Center(child: Text("Belum ada data kuliner."));
+                  }
+
+                  final dataDocs = snapshot.data!.docs;
+
+                  return GridView.builder(
+                    padding: const EdgeInsets.only(bottom: 30),
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: dataDocs.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: 0.75,
+                    ),
+                    itemBuilder: (context, index) {
+                      var data = dataDocs[index].data() as Map<String, dynamic>;
+                      return _RestoCard(data: data);
+                    },
+                  );
                 },
               ),
             ),
@@ -141,35 +158,6 @@ class _HeaderSection extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
-          bottom: -25,
-          left: 20,
-          right: 20,
-          child: Container(
-            height: 50,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  spreadRadius: 2,
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: const TextField(
-              decoration: InputDecoration(
-                hintText: "Lagi mau makan apa hari ini?",
-                hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                prefixIcon: Icon(Icons.search, color: JokkaColors.primary),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 15),
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -197,15 +185,6 @@ class _FilterButton extends StatelessWidget {
           border: Border.all(
             color: isActive ? JokkaColors.primary : Colors.grey.shade300,
           ),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: JokkaColors.primary.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  )
-                ]
-              : [],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -231,7 +210,9 @@ class _FilterButton extends StatelessWidget {
 }
 
 class _RestoCard extends StatelessWidget {
-  const _RestoCard();
+  final Map<String, dynamic> data;
+
+  const _RestoCard({required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -251,13 +232,27 @@ class _RestoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                image: const DecorationImage(
-                  image: NetworkImage('https://img.okezone.com/content/2023/12/12/298/2937077/resep-pallubasa-serigala-kuliner-khas-makassar-yang-rasanya-autentik-banget-mFCA0tqG0I.jpg'),
-                  fit: BoxFit.cover,
-                ),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              child: Image.network(
+                data['imageUrl'] ?? '',
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: Colors.grey[300],
+                    child: const Center(
+                      child: Icon(Icons.broken_image, color: Colors.grey),
+                    ),
+                  );
+                },
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    color: Colors.grey[100],
+                    child: const Center(child: CircularProgressIndicator()),
+                  );
+                },
               ),
             ),
           ),
@@ -266,11 +261,11 @@ class _RestoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Pallubasa Serigala",
+                Text(
+                  data['name'] ?? 'Tanpa Nama',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -279,7 +274,7 @@ class _RestoCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        "Jl. Serigala No. 14",
+                        data['address'] ?? '-',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 11, color: Colors.grey[600]),
@@ -292,14 +287,14 @@ class _RestoCard extends StatelessWidget {
                   children: [
                     const Icon(Icons.star, size: 14, color: Colors.orange),
                     const SizedBox(width: 4),
-                    const Text(
-                      "4.8",
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    Text(
+                      (data['rating'] ?? 0).toString(),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                     const Spacer(),
-                    const Text(
-                      "25k - 50k",
-                      style: TextStyle(
+                    Text(
+                      data['priceRange'] ?? '',
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: JokkaColors.primary,
