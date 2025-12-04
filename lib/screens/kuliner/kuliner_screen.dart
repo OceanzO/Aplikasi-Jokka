@@ -1,3 +1,4 @@
+import '../detail/detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -71,10 +72,25 @@ class KulinerScreen extends StatelessWidget {
                         itemBuilder: (context, index) {
                           final doc = dataDocs[index];
                           var data = doc.data() as Map<String, dynamic>;
-                          
-                          return _RestoCard(
-                            data: data,
-                            documentId: doc.id,
+
+                          return GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => DetailScreen(
+                                    data: data,
+                                    documentId: doc.id,
+                                    collectionName: 'kuliner',
+                                  ),
+                                ),
+                              );
+                            },
+                            
+                            child: _RestoCard(
+                              data: data,
+                              documentId: doc.id,
+                            ),
                           );
                         },
                       );
