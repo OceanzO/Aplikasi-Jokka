@@ -230,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       // CATATAN: Pastikan nama class di file kuliner_screen.dart kamu adalah 'KulinerScreen'
                       // Jika namanya 'KulinerPage', ganti 'KulinerScreen()' di bawah menjadi 'KulinerPage()'
                       MaterialPageRoute(
-                        builder: (context) => const KulinerPage(),
+                        builder: (context) => const KulinerScreen(),
                       ),
                     );
                   } else {

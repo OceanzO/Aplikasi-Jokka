@@ -1,39 +1,39 @@
 import 'package:flutter/material.dart';
+import '../../theme.dart';
 
-class KulinerPage extends StatelessWidget {
-  const KulinerPage({super.key});
+class KulinerScreen extends StatelessWidget {
+  const KulinerScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: JokkaColors.background,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Header Section (Image + Search Bar)
             const _HeaderSection(),
-
-            const SizedBox(height: 30), // Spacing after search bar overlap
-            // 2. Filter Buttons (Terdekat & Terfavorit)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
+            const SizedBox(height: 35),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _FilterButton(
                     icon: Icons.location_on_outlined,
                     label: "Terdekat",
+                    isActive: true,
                   ),
-                  SizedBox(width: 16),
-                  _FilterButton(icon: Icons.star_border, label: "Terfavorit"),
+                  const SizedBox(width: 16),
+                  _FilterButton(
+                    icon: Icons.star_border,
+                    label: "Terfavorit",
+                    isActive: false,
+                  ),
                 ],
               ),
             ),
-
             const SizedBox(height: 24),
-
-            // 3. Section Title
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Text(
@@ -41,26 +41,23 @@ class KulinerPage extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black,
+                  color: JokkaColors.textDark,
                 ),
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // 4. Grid Resto Cards
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: GridView.builder(
-                padding: EdgeInsets.only(bottom: 20),
-                shrinkWrap: true, // Important inside SingleChildScrollView
+                padding: const EdgeInsets.only(bottom: 30),
+                shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: 4, // Jumlah dummy data
+                itemCount: 4,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
-                  childAspectRatio: 0.8, // Adjust ratio for card height
+                  childAspectRatio: 0.75,
                 ),
                 itemBuilder: (context, index) {
                   return const _RestoCard();
@@ -70,35 +67,9 @@ class KulinerPage extends StatelessWidget {
           ],
         ),
       ),
-      // 5. Custom Bottom Navigation Bar
-      bottomNavigationBar: Container(
-        height: 80,
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E1E1E), // Dark color from design
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Icon(Icons.home_outlined, color: Colors.white, size: 30),
-            Icon(
-              Icons.explore_outlined,
-              color: Colors.white,
-              size: 30,
-            ), // Compass icon
-            Icon(Icons.description_outlined, color: Colors.white, size: 30),
-            Icon(Icons.bookmark_border, color: Colors.white, size: 30),
-          ],
-        ),
-      ),
     );
   }
 }
-
-// --- WIDGET COMPONENTS ---
 
 class _HeaderSection extends StatelessWidget {
   const _HeaderSection();
@@ -106,65 +77,72 @@ class _HeaderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(
-      clipBehavior: Clip.none, // Allows search bar to overflow
+      clipBehavior: Clip.none,
       children: [
-        // Background Image
         Container(
-          height: 220,
+          height: 240,
           width: double.infinity,
           decoration: const BoxDecoration(
             image: DecorationImage(
-              // GANTI DENGAN GAMBAR MAKANAN KAMU (Asset/Network)
-              image: NetworkImage('https://placehold.co/600x400/png'),
+              image: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Coto_Makassar_and_Burasa.JPG/640px-Coto_Makassar_and_Burasa.JPG'),
               fit: BoxFit.cover,
             ),
           ),
           child: Container(
-            color: Colors.black.withOpacity(
-              0.3,
-            ), // Dark overlay text readability
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withOpacity(0.7),
+                  Colors.transparent,
+                  Colors.black.withOpacity(0.6),
+                ],
+              ),
+            ),
           ),
         ),
-
-        // App Bar Items (Logo & Profile)
         SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  "JOKKA",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900, // Extra bold
-                    color: Colors.white,
-                    letterSpacing: 1.2,
+                Image.asset(
+                  'assets/images/jokka.png',
+                  height: 30,
+                  fit: BoxFit.contain,
+                ),
+                InkWell(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
                   ),
                 ),
-                const Icon(Icons.person_outline, color: Colors.white, size: 28),
               ],
             ),
           ),
         ),
-
-        // "Kuliner" Title Overlay
-        Positioned(
+        const Positioned(
           left: 20,
-          top: 100,
-          child: const Text(
-            "Kuliner",
+          top: 120,
+          child: Text(
+            "Wisata\nKuliner",
             style: TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.bold,
               color: Colors.white,
+              height: 1.1,
             ),
           ),
         ),
-
-        // Floating Search Bar
         Positioned(
-          bottom: -25, // Moves it half down
+          bottom: -25,
           left: 20,
           right: 20,
           child: Container(
@@ -174,7 +152,7 @@ class _HeaderSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.2),
+                  color: Colors.black.withOpacity(0.1),
                   spreadRadius: 2,
                   blurRadius: 10,
                   offset: const Offset(0, 4),
@@ -183,10 +161,9 @@ class _HeaderSection extends StatelessWidget {
             ),
             child: const TextField(
               decoration: InputDecoration(
-                hintText: "Lagi mau makan apa hari ini ?",
+                hintText: "Lagi mau makan apa hari ini?",
                 hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                prefixIcon: SizedBox(width: 10), // Spacer
-                suffixIcon: Icon(Icons.search, color: Colors.grey),
+                prefixIcon: Icon(Icons.search, color: JokkaColors.primary),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(vertical: 15),
               ),
@@ -201,25 +178,51 @@ class _HeaderSection extends StatelessWidget {
 class _FilterButton extends StatelessWidget {
   final IconData icon;
   final String label;
+  final bool isActive;
 
-  const _FilterButton({required this.icon, required this.label});
+  const _FilterButton({
+    required this.icon,
+    required this.label,
+    required this.isActive,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        height: 80,
+        height: 60,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.grey.shade300),
+          color: isActive ? JokkaColors.primary : Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: isActive ? JokkaColors.primary : Colors.grey.shade300,
+          ),
+          boxShadow: isActive
+              ? [
+                  BoxShadow(
+                    color: JokkaColors.primary.withOpacity(0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  )
+                ]
+              : [],
         ),
-        child: Column(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 5),
-            Icon(icon, size: 28, color: Colors.black87),
+            Icon(
+              icon,
+              size: 20,
+              color: isActive ? Colors.white : Colors.grey[600],
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: isActive ? Colors.white : Colors.grey[600],
+              ),
+            ),
           ],
         ),
       ),
@@ -234,26 +237,75 @@ class _RestoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.grey[300], // Placeholder color
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Content positioning
-          Positioned(
-            bottom: 15,
-            left: 15,
-            right: 15,
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                image: const DecorationImage(
+                  image: NetworkImage('https://img.okezone.com/content/2023/12/12/298/2937077/resep-pallubasa-serigala-kuliner-khas-makassar-yang-rasanya-autentik-banget-mFCA0tqG0I.jpg'),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  "Nama Resto",
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  "Pallubasa Serigala",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
-                Text(
-                  "Alamat Resto",
-                  style: TextStyle(fontSize: 12, color: Colors.grey[800]),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on, size: 12, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        "Jl. Serigala No. 14",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(Icons.star, size: 14, color: Colors.orange),
+                    const SizedBox(width: 4),
+                    const Text(
+                      "4.8",
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                    const Spacer(),
+                    const Text(
+                      "25k - 50k",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: JokkaColors.primary,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
