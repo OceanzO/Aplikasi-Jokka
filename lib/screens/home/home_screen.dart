@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../theme.dart';
-import '../kuliner/kuliner_screen.dart';
-import '../../providers/auth_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
+import '../kuliner/kuliner_screen.dart';
+import '../saved/saved_screen.dart';
+import '../../theme.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,8 +16,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  late List<Widget> _pages;
 
-  // Menu Kotak Mengambang
   final List<Map<String, String>> floatingMenus = [
     {'icon': 'top', 'label': 'Top Wisata'},
     {'icon': 'event', 'label': 'Event'},
@@ -24,10 +25,93 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _pages = [
+      _buildHomeContent(),
+      const Center(child: Text("Halaman Explore (Coming Soon)")),
+      const Center(child: Text("Halaman Berita (Coming Soon)")),
+      const SavedScreen(),
+    ];
+  }
+
+  Widget _buildHomeContent() {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(),
+          const SizedBox(height: 80),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Pilihan Jokka Minggu Ini", style: headingStyle),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    _buildChip("Wisata Populer", true),
+                    _buildChip("Event", false),
+                    _buildChip("Artikel", false),
+                  ],
+                ),
+                const SizedBox(height: 15),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 3,
+                  itemBuilder: (context, index) {
+                    return _buildVerticalCard();
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text("Top 5 Destinasi Gammara", style: headingStyle),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 160,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(left: 20),
+              itemCount: 5,
+              itemBuilder: (context, index) {
+                return _buildHorizontalCard();
+              },
+            ),
+          ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text("Jokka Event Pada Bulan Ini", style: headingStyle),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 160,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(left: 20),
+              itemCount: 5,
+              itemBuilder: (context, index) {
+                return _buildHorizontalCard(isEvent: true);
+              },
+            ),
+          ),
+          const SizedBox(height: 30),
+        ],
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: JokkaColors.background,
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -47,256 +131,174 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: 'Saved'),
         ],
       ),
-
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Section (Search & Floating Menu)
-            _buildHeader(),
-
-            // Jarak aman agar kotak menu tidak menabrak teks di bawahnya
-            const SizedBox(height: 80),
-
-            // BAGIAN 1: Pilihan Jokka Minggu Ini
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Pilihan Jokka Minggu Ini", style: headingStyle),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      _buildChip("Wisata Populer", true),
-                      _buildChip("Event", false),
-                      _buildChip("Artikel", false),
-                    ],
-                  ),
-                  const SizedBox(height: 15),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: 3,
-                    itemBuilder: (context, index) {
-                      return _buildVerticalCard();
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // BAGIAN 2: Top 5 Destinasi (Horizontal)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text("Top 5 Destinasi Gammara", style: headingStyle),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 160,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(left: 20),
-                itemCount: 5,
-                itemBuilder: (context, index) {
-                  return _buildHorizontalCard();
-                },
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // BAGIAN 3: Event Bulan Ini (Horizontal)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text("Jokka Event Pada Bulan Ini", style: headingStyle),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 160,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(left: 20),
-                itemCount: 5,
-                itemBuilder: (context, index) {
-                  return _buildHorizontalCard(isEvent: true);
-                },
-              ),
-            ),
-            const SizedBox(height: 30),
-          ],
-        ),
-      ),
+      body: _pages[_selectedIndex],
     );
   }
 
-Widget _buildHeader() {
-  final user = FirebaseAuth.instance.currentUser;
+  Widget _buildHeader() {
+    final user = FirebaseAuth.instance.currentUser;
 
-  return Stack(
-    clipBehavior: Clip.none,
-    children: [
-      Container(
-        height: 340,
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: NetworkImage(
-                'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Fort_Rotterdam_2012.jpg/1200px-Fort_Rotterdam_2012.jpg'),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black.withOpacity(0.7), Colors.transparent],
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          height: 340,
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: NetworkImage(
+                  'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Fort_Rotterdam_2012.jpg/1200px-Fort_Rotterdam_2012.jpg'),
+              fit: BoxFit.cover,
             ),
           ),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 60, 20, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Image.asset(
-                  'assets/images/jokka.png',
-                  height: 30,
-                  fit: BoxFit.contain,
-                ),
-                PopupMenuButton(
-                  icon: const Icon(Icons.person_outline, color: Colors.white, size: 28),
-                  onSelected: (value) {
-                    if (value == 'logout') {
-                      Provider.of<JokkaAuthProvider>(context, listen: false).signOut();
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    const PopupMenuItem(
-                      value: 'logout',
-                      child: Row(
-                        children: [
-                          Icon(Icons.exit_to_app, color: Colors.red),
-                          SizedBox(width: 10),
-                          Text("Logout / Keluar"),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            user == null
-                ? const Text("Loading...", style: TextStyle(color: Colors.white))
-                : FutureBuilder<DocumentSnapshot>(
-                    future: FirebaseFirestore.instance.collection('users').doc(user.uid).get(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Text("Halo, Jokka Friends!",
-                            style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white));
-                      }
-
-                      String namaUser = "Jokka Friends";
-                      if (snapshot.hasData && snapshot.data!.exists) {
-                        namaUser = snapshot.data!['name'] ?? "Jokka Friends";
-                      }
-
-                      return Text(
-                        "Halo, $namaUser\nMau Jokka kemana?",
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          height: 1.2,
-                        ),
-                      );
-                    },
-                  ),
-            const SizedBox(height: 20),
-            Container(
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 5))
-                  ]),
-              child: const TextField(
-                decoration: InputDecoration(
-                  hintText: "Cari pantai, coto, atau event...",
-                  prefixIcon: Icon(Icons.search, color: Colors.grey),
-                  border: InputBorder.none,
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                ),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.black.withOpacity(0.7), Colors.transparent],
               ),
             ),
-          ],
+          ),
         ),
-      ),
-      Positioned(
-        bottom: -40,
-        left: 20,
-        right: 20,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: floatingMenus.map((menu) {
-            return GestureDetector(
-              onTap: () {
-                if (menu['label'] == 'Kuliner') {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const KulinerScreen()));
-                }
-              },
-              child: Container(
-                width: 100,
-                height: 100,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 60, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Image.asset(
+                    'assets/images/jokka.png',
+                    height: 30,
+                    fit: BoxFit.contain,
+                  ),
+                  PopupMenuButton(
+                    icon: const Icon(Icons.person_outline, color: Colors.white, size: 28),
+                    onSelected: (value) {
+                      if (value == 'logout') {
+                        Provider.of<JokkaAuthProvider>(context, listen: false).signOut();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        value: 'logout',
+                        child: Row(
+                          children: [
+                            Icon(Icons.exit_to_app, color: Colors.red),
+                            SizedBox(width: 10),
+                            Text("Logout / Keluar"),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              user == null
+                  ? const Text("Loading...", style: TextStyle(color: Colors.white))
+                  : FutureBuilder<DocumentSnapshot>(
+                      future: FirebaseFirestore.instance.collection('users').doc(user.uid).get(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Text("Halo, Jokka Friends!", 
+                             style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white));
+                        }
+                        
+                        String namaUser = "Jokka Friends";
+                        if (snapshot.hasData && snapshot.data!.exists) {
+                          var data = snapshot.data!.data() as Map<String, dynamic>;
+                          namaUser = data['name'] ?? "Jokka Friends";
+                        }
+
+                        return Text(
+                          "Halo, $namaUser\nMau Jokka kemana?",
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            height: 1.2,
+                          ),
+                        );
+                      },
+                    ),
+              const SizedBox(height: 20),
+              Container(
                 decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
                           color: Colors.black.withOpacity(0.1),
-                          blurRadius: 5,
-                          offset: const Offset(0, 2))
+                          blurRadius: 10,
+                          offset: const Offset(0, 5))
                     ]),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      menu['label'] == 'Top Wisata'
-                          ? Icons.landscape
-                          : menu['label'] == 'Event'
-                              ? Icons.event
-                              : Icons.restaurant,
-                      color: JokkaColors.primary,
-                      size: 30,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(menu['label']!,
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.bold)),
-                  ],
+                child: const TextField(
+                  decoration: InputDecoration(
+                    hintText: "Cari pantai, coto, atau event...",
+                    prefixIcon: Icon(Icons.search, color: Colors.grey),
+                    border: InputBorder.none,
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                  ),
                 ),
               ),
-            );
-          }).toList(),
+            ],
+          ),
         ),
-      )
-    ],
-  );
-}
-
-  // --- Helper Widgets ---
+        Positioned(
+          bottom: -40,
+          left: 20,
+          right: 20,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: floatingMenus.map((menu) {
+              return GestureDetector(
+                onTap: () {
+                   if (menu['label'] == 'Kuliner') {
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const KulinerScreen()));
+                  } 
+                },
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 5,
+                            offset: const Offset(0, 2))
+                      ]),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        menu['label'] == 'Top Wisata'
+                            ? Icons.landscape
+                            : menu['label'] == 'Event'
+                                ? Icons.event
+                                : Icons.restaurant,
+                        color: JokkaColors.primary,
+                        size: 30,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(menu['label']!,
+                          style: const TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        )
+      ],
+    );
+  }
 
   Widget _buildChip(String label, bool isActive) {
     return Container(
@@ -344,10 +346,7 @@ Widget _buildHeader() {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Pantai Losari",
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
+                const Text("Pantai Losari", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 5),
                 Text(
                   "Ikon kota Makassar yang wajib dikunjungi saat senja.",
@@ -357,7 +356,7 @@ Widget _buildHeader() {
                 ),
               ],
             ),
-          ),
+          )
         ],
       ),
     );
@@ -371,12 +370,8 @@ Widget _buildHeader() {
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
+           BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 5, offset: const Offset(0, 2))
+        ]
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -384,9 +379,7 @@ Widget _buildHeader() {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(15),
-                ),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
                 image: const DecorationImage(
                   image: NetworkImage('https://picsum.photos/201'),
                   fit: BoxFit.cover,
@@ -401,10 +394,7 @@ Widget _buildHeader() {
               children: [
                 Text(
                   isEvent ? "F8 Makassar" : "Malino Highland",
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
