@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../theme.dart';
 
@@ -74,8 +75,13 @@ class KulinerScreen extends StatelessWidget {
                       childAspectRatio: 0.75,
                     ),
                     itemBuilder: (context, index) {
-                      var data = dataDocs[index].data() as Map<String, dynamic>;
-                      return _RestoCard(data: data);
+                      final doc = dataDocs[index];
+                      final data = doc.data() as Map<String, dynamic>;
+
+                      return _RestoCard(
+                        data: data,
+                        documentId: doc.id,
+                      );
                     },
                   );
                 },
@@ -209,10 +215,74 @@ class _FilterButton extends StatelessWidget {
   }
 }
 
-class _RestoCard extends StatelessWidget {
+class _RestoCard extends StatefulWidget {
   final Map<String, dynamic> data;
+  final String documentId;
 
-  const _RestoCard({required this.data});
+  const _RestoCard({
+    required this.data,
+    required this.documentId,
+  });
+
+  @override
+  State<_RestoCard> createState() => _RestoCardState();
+}
+
+class _RestoCardState extends State<_RestoCard> {
+  bool isFavorite = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkFavoriteStatus();
+  }
+
+  void _checkFavoriteStatus() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('favorites')
+        .doc(widget.documentId)
+        .get();
+
+    if (mounted) {
+      setState(() {
+        isFavorite = doc.exists;
+      });
+    }
+  }
+
+  void _toggleFavorite() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    setState(() {
+      isFavorite = !isFavorite;
+    });
+
+    final favoriteRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('favorites')
+        .doc(widget.documentId);
+
+    if (isFavorite) {
+      await favoriteRef.set({
+        'name': widget.data['name'],
+        'imageUrl': widget.data['imageUrl'],
+        'address': widget.data['address'],
+        'rating': widget.data['rating'],
+        'addedAt': DateTime.now().toIso8601String(),
+      });
+      print("Disimpan ke favorit");
+    } else {
+      await favoriteRef.delete();
+      print("Dihapus dari favorit");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -232,28 +302,40 @@ class _RestoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-              child: Image.network(
-                data['imageUrl'] ?? '',
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey[300],
-                    child: const Center(
-                      child: Icon(Icons.broken_image, color: Colors.grey),
+            child: Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  child: Image.network(
+                    widget.data['imageUrl'] ?? '',
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(color: Colors.grey[300], child: const Icon(Icons.broken_image));
+                    },
+                  ),
+                ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: GestureDetector(
+                    onTap: _toggleFavorite,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.8),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite ? Colors.red : Colors.grey,
+                        size: 20,
+                      ),
                     ),
-                  );
-                },
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    color: Colors.grey[100],
-                    child: const Center(child: CircularProgressIndicator()),
-                  );
-                },
-              ),
+                  ),
+                ),
+              ],
             ),
           ),
           Padding(
@@ -262,7 +344,7 @@ class _RestoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  data['name'] ?? 'Tanpa Nama',
+                  widget.data['name'] ?? 'Tanpa Nama',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
@@ -274,7 +356,7 @@ class _RestoCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        data['address'] ?? '-',
+                        widget.data['address'] ?? '-',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 11, color: Colors.grey[600]),
@@ -288,12 +370,12 @@ class _RestoCard extends StatelessWidget {
                     const Icon(Icons.star, size: 14, color: Colors.orange),
                     const SizedBox(width: 4),
                     Text(
-                      (data['rating'] ?? 0).toString(),
+                      (widget.data['rating'] ?? 0).toString(),
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                     const Spacer(),
                     Text(
-                      data['priceRange'] ?? '',
+                      widget.data['priceRange'] ?? '',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
