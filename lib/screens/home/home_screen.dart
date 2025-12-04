@@ -111,7 +111,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: JokkaColors.background,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -131,7 +130,24 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: 'Saved'),
         ],
       ),
-      body: _pages[_selectedIndex],
+      body: Stack(
+        children: [
+          Container(
+            height: double.infinity,
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: NetworkImage('https://asset.kompas.com/crops/BYmKv_LarE0MqPo3BCjfFL0meBQ=/176x0:1024x565/750x500/data/photo/2023/02/26/63fb7c1571c12.jpg'),
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          Container(
+            color: JokkaColors.background.withOpacity(0.65),
+          ),
+          _pages[_selectedIndex],
+        ],
+      ),
     );
   }
 

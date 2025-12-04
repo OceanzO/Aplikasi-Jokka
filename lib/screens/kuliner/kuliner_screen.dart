@@ -1,6 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../theme.dart';
 
 class KulinerScreen extends StatelessWidget {
@@ -9,86 +9,82 @@ class KulinerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: JokkaColors.background,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const _HeaderSection(),
-            const SizedBox(height: 35),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _FilterButton(
-                    icon: Icons.location_on_outlined,
-                    label: "Terdekat",
-                    isActive: true,
-                  ),
-                  const SizedBox(width: 16),
-                  _FilterButton(
-                    icon: Icons.star_border,
-                    label: "Terfavorit",
-                    isActive: false,
-                  ),
-                ],
+      body: Stack(
+        children: [
+          Container(
+            height: double.infinity,
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: NetworkImage('https://www.oyorooms.com/travel-guide/id/wp-content/uploads/sites/6/2025/10/Kuliner-Makassar.jpg'),
+                fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(height: 24),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                "Kuliner di sekitarmu",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: JokkaColors.textDark,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance.collection('kuliner').snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                    return const Center(child: Text("Belum ada data kuliner."));
-                  }
-
-                  final dataDocs = snapshot.data!.docs;
-
-                  return GridView.builder(
-                    padding: const EdgeInsets.only(bottom: 30),
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: dataDocs.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: 0.75,
+          ),
+          Container(
+            color: Colors.white.withOpacity(0.75),
+          ),
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _HeaderSection(),
+                const SizedBox(height: 60),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    "Rekomendasi Pilihan",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: JokkaColors.textDark,
                     ),
-                    itemBuilder: (context, index) {
-                      final doc = dataDocs[index];
-                      final data = doc.data() as Map<String, dynamic>;
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: StreamBuilder<QuerySnapshot>(
+                    stream: FirebaseFirestore.instance.collection('kuliner').snapshots(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                      return _RestoCard(
-                        data: data,
-                        documentId: doc.id,
+                      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                        return const Center(child: Text("Belum ada data kuliner."));
+                      }
+
+                      final dataDocs = snapshot.data!.docs;
+
+                      return GridView.builder(
+                        padding: const EdgeInsets.only(bottom: 30),
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: dataDocs.length,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          childAspectRatio: 0.75,
+                        ),
+                        itemBuilder: (context, index) {
+                          final doc = dataDocs[index];
+                          var data = doc.data() as Map<String, dynamic>;
+                          
+                          return _RestoCard(
+                            data: data,
+                            documentId: doc.id,
+                          );
+                        },
                       );
                     },
-                  );
-                },
-              ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -132,7 +128,7 @@ class _HeaderSection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Image.asset(
-                  'assets/images/jokka.png',
+                  'assets/images/jokka.png', 
                   height: 30,
                   fit: BoxFit.contain,
                 ),
@@ -155,12 +151,40 @@ class _HeaderSection extends StatelessWidget {
           left: 20,
           top: 120,
           child: Text(
-            "Wisata\nKuliner",
+            "Kuliner",
             style: TextStyle(
-              fontSize: 32,
+              fontSize: 36,
               fontWeight: FontWeight.bold,
               color: Colors.white,
-              height: 1.1,
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: -25,
+          left: 20,
+          right: 20,
+          child: Container(
+            height: 50,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  spreadRadius: 2,
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const TextField(
+              decoration: InputDecoration(
+                hintText: "Lagi mau makan apa hari ini?",
+                hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
+                prefixIcon: Icon(Icons.search, color: JokkaColors.primary),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 15),
+              ),
             ),
           ),
         ),
@@ -169,58 +193,12 @@ class _HeaderSection extends StatelessWidget {
   }
 }
 
-class _FilterButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-
-  const _FilterButton({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        height: 60,
-        decoration: BoxDecoration(
-          color: isActive ? JokkaColors.primary : Colors.white,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: isActive ? JokkaColors.primary : Colors.grey.shade300,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 20,
-              color: isActive ? Colors.white : Colors.grey[600],
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: isActive ? Colors.white : Colors.grey[600],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _RestoCard extends StatefulWidget {
   final Map<String, dynamic> data;
-  final String documentId;
+  final String documentId; 
 
   const _RestoCard({
-    required this.data,
+    required this.data, 
     required this.documentId,
   });
 
@@ -277,10 +255,8 @@ class _RestoCardState extends State<_RestoCard> {
         'rating': widget.data['rating'],
         'addedAt': DateTime.now().toIso8601String(),
       });
-      print("Disimpan ke favorit");
     } else {
       await favoriteRef.delete();
-      print("Dihapus dari favorit");
     }
   }
 
