@@ -1,3 +1,4 @@
+import '../wisata/wisata_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -275,7 +276,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                    if (menu['label'] == 'Kuliner') {
                     Navigator.push(context, MaterialPageRoute(builder: (context) => const KulinerScreen()));
-                  } 
+                  } else if (menu['label'] == 'Top Wisata') {
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const WisataScreen()));
+                  }
                 },
                 child: Container(
                   width: 100,
