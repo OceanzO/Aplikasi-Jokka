@@ -211,7 +211,7 @@ class _DetailScreenState extends State<DetailScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          widget.data['address'] ?? 'Alamat tidak tersedia',
+                          widget.data['address'] ?? widget.data['location'] ?? 'Alamat tidak tersedia',
                           style: const TextStyle(fontSize: 16, color: Colors.grey),
                         ),
                       ),
